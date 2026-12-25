@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="909" height="370" viewBox="0 0 909 370" font-family="ui-monospace, 'Cascadia Code', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="15">
+<rect width="909" height="370" rx="8" fill="#0d1117"/>
+<rect width="909" height="34" rx="8" fill="#161b22"/>
+<rect y="26" width="909" height="8" fill="#161b22"/>
+<circle cx="18" cy="17" r="6" fill="#ff5f56"/>
+<circle cx="36" cy="17" r="6" fill="#ffbd2e"/>
+<circle cx="54" cy="17" r="6" fill="#27c93f"/>
+<text x="454" y="21" text-anchor="middle" fill="#768390" font-size="12">vulnerable vs hardened  —  one scenario</text>
+<text x="18" y="67" xml:space="preserve"><tspan fill="#56d4dd" font-weight="700">[A1] Stack Buffer Overflow</tspan><tspan fill="#cdd9e5">   (CWE-121, </tspan><tspan fill="#ff7b72">Critical</tspan><tspan fill="#cdd9e5">)</tspan></text>
+<text x="18" y="87" xml:space="preserve"><tspan fill="#cdd9e5">    category : Spatial memory safety</tspan></text>
+<text x="18" y="107" xml:space="preserve"><tspan fill="#cdd9e5">    structure: GuardedFrame&lt;16&gt; / FixedArray&lt;char,16&gt;</tspan></text>
+<text x="18" y="127" xml:space="preserve"><tspan fill="#cdd9e5">    An unchecked copy writes past a 16-byte buffer into adjacent state.</tspan></text>
+<text x="18" y="147" xml:space="preserve"><tspan fill="#cdd9e5">    </tspan><tspan fill="#cdd9e5" font-weight="700">VULNERABLE</tspan><tspan fill="#cdd9e5">  -&gt; </tspan><tspan fill="#ff7b72">AUTH_BYPASSED</tspan></text>
+<text x="18" y="167" xml:space="preserve"><tspan fill="#cdd9e5">      vuln_copy(): for (i = 0; i &lt; len; ++i) buffer[i] = input[i];  // no bound</tspan></text>
+<text x="18" y="187" xml:space="preserve"><tspan fill="#cdd9e5">      payload = 24 x 0x41 (&#x27;A&#x27;) into a 16-byte buffer</tspan></text>
+<text x="18" y="207" xml:space="preserve"><tspan fill="#cdd9e5">      auth_flag overwritten with 0x41414141: the overflow corrupted adjacent state.</tspan></text>
+<text x="18" y="227" xml:space="preserve"><tspan fill="#cdd9e5">        </tspan><tspan fill="#768390">| auth_flag  = 41 41 41 41   (0x41414141)</tspan></text>
+<text x="18" y="247" xml:space="preserve"><tspan fill="#cdd9e5">        </tspan><tspan fill="#768390">| canary     = 41 41 41 41   (0x41414141)</tspan></text>
+<text x="18" y="267" xml:space="preserve"><tspan fill="#cdd9e5">    </tspan><tspan fill="#cdd9e5" font-weight="700">HARDENED  </tspan><tspan fill="#cdd9e5">  -&gt; </tspan><tspan fill="#56d364">BLOCKED</tspan></text>
+<text x="18" y="287" xml:space="preserve"><tspan fill="#cdd9e5">      hardened_copy(): for (i..) if (!write_checked(i, b)) reject;</tspan></text>
+<text x="18" y="307" xml:space="preserve"><tspan fill="#cdd9e5">      accepted 16 bytes, then write_checked rejected index 16 (&gt;= capacity).</tspan></text>
+<text x="18" y="327" xml:space="preserve"><tspan fill="#cdd9e5">      adjacent state never written: overflow stopped at the boundary.</tspan></text>
+<text x="18" y="347" xml:space="preserve"><tspan fill="#cdd9e5">    mitigation: FixedArray::write_checked refuses any index &gt;= capacity in O(1) before the write.</tspan></text>
+</svg>

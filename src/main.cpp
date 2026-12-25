@@ -175,7 +175,7 @@ void show_tree() {
 
         std::string body = line, tag;
         std::size_t br = body.find("  [");  // split off the  [CWE-xxx] tag
-        if (br != std::string::npos) { tag = body.substr(br); body = body.substr(0, br); }
+        if (br != std::string::npos) { tag = body.substr(br); body.resize(br); }
         std::cout << "  " << groupcol << body << ansi::reset();
         if (!tag.empty()) std::cout << ansi::grey() << tag << ansi::reset();
         std::cout << "\n";

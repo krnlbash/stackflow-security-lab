@@ -8,10 +8,10 @@ namespace stackflow {
 
 // One multiple-choice item for the spot-the-bug quiz.
 struct ChallengeItem {
-    std::string snippet;       // short code sample (may span lines)
-    bool vulnerable;           // the correct answer: is this code exploitable?
-    std::string cwe;           // CWE id when vulnerable, empty when safe
-    std::string explanation;   // why, in one or two plain sentences
+    std::string snippet;         // short code sample (may span lines)
+    bool vulnerable = false;     // the correct answer: is this code exploitable?
+    std::string cwe;             // CWE id when vulnerable, empty when safe
+    std::string explanation;     // why, in one or two plain sentences
 };
 
 // The quiz question bank (also validated by the unit tests).

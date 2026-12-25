@@ -1,0 +1,22 @@
+name: fuzzing
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  fuzz:
+    name: libFuzzer (hardened code must survive)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ clang make
+      - name: Portable smoke run (g++, built-in corpus)
+        run: make fuzz-smoke
+      - name: Coverage-guided fuzzing (each target must survive)
+        run: make fuzz FUZZ_CXX=clang++ FUZZ_TIME=30

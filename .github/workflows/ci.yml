@@ -27,6 +27,38 @@ jobs:
       - name: Lab smoke test (run all scenarios, then exit)
         run: printf "2\n0\n" | ./bin/stackflow_lab
 
+  coverage:
+    name: coverage (gcovr + Codecov)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ make gcovr
+      - name: Build with coverage and run the test suite
+        run: make coverage
+      - name: Coverage summary + XML
+        run: |
+          gcovr --root . --filter 'include/' --filter 'src/' --exclude 'tests/' --print-summary
+          gcovr --root . --filter 'include/' --filter 'src/' --exclude 'tests/' --xml-pretty -o coverage.xml
+      - name: Upload to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          files: coverage.xml
+          fail_ci_if_error: false
+        continue-on-error: true
+
+  docker:
+    name: docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image (runs the unit tests inside)
+        run: docker build -t stackflow-security-lab .
+      - name: Smoke-run the lab in the container
+        run: printf "2\n0\n" | docker run -i stackflow-security-lab
+
   sanitizers:
     name: sanitizer proofs (ASan + UBSan)
     runs-on: ubuntu-latest

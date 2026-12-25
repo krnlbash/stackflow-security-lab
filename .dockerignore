@@ -1,0 +1,10 @@
+.git/
+.github/
+bin/
+docs/*.svg
+*.exe
+*.o
+*.out
+*.gcno
+*.gcda
+*.gcov

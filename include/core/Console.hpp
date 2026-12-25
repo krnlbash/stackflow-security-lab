@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdio>
+#include <cstdlib>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -19,9 +20,17 @@
 namespace stackflow {
 
 // ANSI colour is enabled only when stdout is a real terminal, so piped output
-// (CI, unit tests, `| tee`) stays clean plain text.
+// (CI, unit tests, `| tee`) stays clean plain text. Override with the
+// STACKFLOW_COLOR environment variable: "1" forces colour on (used to render
+// the documentation screenshots), "0" forces it off.
 inline bool color_on() {
-    static const bool v = SF_ISATTY(SF_FILENO(stdout)) != 0;
+    static const bool v = [] {
+        if (const char* e = std::getenv("STACKFLOW_COLOR")) {
+            if (e[0] == '0') return false;
+            if (e[0] != '\0') return true;
+        }
+        return SF_ISATTY(SF_FILENO(stdout)) != 0;
+    }();
     return v;
 }
 

@@ -3,6 +3,9 @@
 **A from-scratch C++17 memory-safety lab.** Seven classic vulnerability classes, each shown as a *vulnerable* implementation next to a *hardened* one, all built on five hand-written data structures. Every unsafe pattern is also reproduced as a tiny proof-of-concept that **AddressSanitizer / UBSan catch in CI**, so the exploits are real, not hand-waved.
 
 [![CI](https://github.com/krnlbash/stackflow-security-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/krnlbash/stackflow-security-lab/actions/workflows/ci.yml)
+[![Fuzzing](https://github.com/krnlbash/stackflow-security-lab/actions/workflows/fuzz.yml/badge.svg)](https://github.com/krnlbash/stackflow-security-lab/actions/workflows/fuzz.yml)
+[![Static analysis](https://github.com/krnlbash/stackflow-security-lab/actions/workflows/analysis.yml/badge.svg)](https://github.com/krnlbash/stackflow-security-lab/actions/workflows/analysis.yml)
+[![codecov](https://codecov.io/gh/krnlbash/stackflow-security-lab/branch/main/graph/badge.svg)](https://codecov.io/gh/krnlbash/stackflow-security-lab)
 ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?style=flat&logo=cplusplus)
 ![Sanitizers](https://img.shields.io/badge/ASan%20%2B%20UBSan-CI%20verified-brightgreen?style=flat)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat)
@@ -10,6 +13,21 @@
 **Author:** Muhammad Abdullah Maaz ([@krnlbash](https://github.com/krnlbash))
 
 ---
+
+## See it run
+
+<p align="center"><img src="docs/demo-lab.svg" alt="StackFlow Security Lab banner and main menu" width="100%"></p>
+
+Pick a weakness and watch the **vulnerable** path get breached while the
+**hardened** path blocks the very same payload:
+
+<p align="center"><img src="docs/demo-attack.svg" alt="One scenario: vulnerable versus hardened" width="100%"></p>
+
+Or open the **memory sandbox** and choose a write length — the bar shows exactly
+which fields the overflow corrupts as it marches past the buffer into the
+auth flag, the stack canary and the saved return address:
+
+<p align="center"><img src="docs/demo-sandbox.svg" alt="Memory sandbox: the overflow spreading across buffer, auth_flag, canary and saved return address" width="100%"></p>
 
 ## Overview
 
@@ -91,6 +109,27 @@ g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/main.cpp src/dsa/*.cpp src/attack
 The lab itself is portable C++17 and builds anywhere. The `poc/` sanitizer
 proofs target a Linux toolchain (GCC/Clang with `-fsanitize=address,undefined`).
 
+### Docker
+
+No toolchain? Build and run everything in a container. The image compiles the
+lab and runs the unit tests at build time, so a successful build is itself a
+passing-tests guarantee:
+
+```bash
+docker build -t stackflow-security-lab .
+docker run --rm -it stackflow-security-lab      # interactive, full colour
+```
+
+### Developer tooling
+
+```bash
+make fuzz-smoke   # drive the fuzz harnesses over a built-in corpus (any compiler)
+make fuzz         # coverage-guided libFuzzer run (needs clang); hardened code must survive
+make coverage     # line-coverage report via gcov + gcovr (bin/coverage.html)
+make cppcheck     # static analysis (gating in CI)
+make tidy         # clang-tidy (advisory)
+```
+
 ### The menu
 
 ```
@@ -146,6 +185,13 @@ Each scenario implements `Vulnerability` (`run_vulnerable()`, `run_hardened()`,
   `-fsanitize=address,undefined` and must trip the sanitizer at runtime — a
   clean exit fails the build. This is the proof that the vulnerable patterns are
   genuinely exploitable, not simulated.
+- **fuzzing**: libFuzzer drives the hardened `FixedArray`, `ExecQueue` and
+  `GuardedFrame` paths under ASan/UBSan. A crash would mean a real memory-safety
+  bug, so a clean run is a continuously re-checked safety proof.
+- **coverage**: the unit suite's line coverage is measured with `gcovr` and
+  reported to Codecov.
+- **static analysis**: `cppcheck` (gating) and `clang-tidy` (advisory).
+- **docker**: the container image is built and smoke-run on every push.
 
 ## Safety and scope
 
