@@ -1,4 +1,4 @@
-# Running the Lab — Quick Reference
+# Running the lab
 
 Plain C++17. Builds with `g++` or `clang++` on Linux, or MinGW `g++` on Windows.
 
@@ -14,7 +14,7 @@ make asan       # build the sanitizer proof-of-concepts (Linux)
 Windows (MinGW-w64), no make required:
 
 ```bash
-g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/main.cpp src/dsa/*.cpp src/attacks/*.cpp -o stackflow_lab.exe
+g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/main.cpp src/dsa/*.cpp src/attacks/*.cpp src/learn/*.cpp -o stackflow_lab.exe
 ```
 
 ## Menu

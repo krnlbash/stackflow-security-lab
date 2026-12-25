@@ -30,27 +30,27 @@ driver are independent and testable in isolation.
 
 ## Layers
 
-- **Data structures (`dsa/`)** — five containers with no dependency on the attack
-  layer. `FixedArray` and `AttackTree` are header-only; the rest separate
+- **Data structures (`dsa/`)**: five containers with no dependency on the attack
+  layer. `FixedArray` is header-only; the rest separate
   declaration (`include/dsa`) from definition (`src/dsa`). They know nothing about
   security; they just enforce their own invariants.
 
 - **Core primitives (`core/`)**
-  - `Vulnerability` — the abstract interface every scenario implements.
-  - `GuardedFrame<Cap>` — a self-contained model of a stack frame
+  - `Vulnerability`: the abstract interface every scenario implements.
+  - `GuardedFrame<Cap>`: a self-contained model of a stack frame
     (`buffer | auth_flag | canary | saved_ret`) used to demonstrate spatial and
     control-flow corruption deterministically, without touching the real stack.
-  - `InstrumentedAllocator` — a shadow heap that tracks each block's size and
+  - `InstrumentedAllocator`: a shadow heap that tracks each block's size and
     liveness, so temporal-safety bugs are detected deterministically.
-  - `Telemetry` — a single process-wide counter block (Meyers singleton).
+  - `Telemetry`: a single process-wide counter block (Meyers singleton).
 
-- **Attack scenarios (`attacks/`)** — one translation unit per weakness. Each is a
+- **Attack scenarios (`attacks/`)**: one translation unit per weakness. Each is a
   `Vulnerability` subclass with a vulnerable path, a hardened path, static
   `VulnInfo` (id, CWE, category, severity, structure), and a one-line mitigation.
   `Registry.cpp` builds the ordered catalogue and defines the enum-to-string
   helpers.
 
-- **Driver (`main.cpp`)** — a menu that lists the catalogue, runs one or all
+- **Driver (`main.cpp`)**: a menu that lists the catalogue, runs one or all
   scenarios, walks the data structures, prints the attack-surface tree, and shows
   telemetry.
 

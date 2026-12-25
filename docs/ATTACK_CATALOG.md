@@ -14,7 +14,7 @@ real-world impact of the class.
 - **Category:** spatial memory safety · **Structure:** `FixedArray<char,16>` / `GuardedFrame<16>`
 - **Bug:** an unchecked copy writes a 24-byte payload into a 16-byte buffer. The
   extra bytes land in the adjacent `auth_flag`, overwriting it with `0x41414141`.
-- **Impact:** adjacent program state (an authentication flag) is corrupted — an
+- **Impact:** adjacent program state (an authentication flag) is corrupted, an
   authentication bypass.
 - **Fix:** `FixedArray::write_checked(i, v)` evaluates `if (i >= N) return false;`
   in O(1) before every write, so nothing lands outside the buffer.
@@ -27,7 +27,7 @@ real-world impact of the class.
   terminator at `buffer[len]` when `len == capacity`, writes exactly one byte past
   the buffer.
 - **Impact:** a single-byte overwrite is enough to corrupt a length field or the
-  low byte of a pointer — the basis of many real exploits.
+  low byte of a pointer, the basis of many real exploits.
 - **Fix:** iterate with a strict `i < capacity` bound and reserve one slot for the
   terminator (`len < capacity`).
 - **PoC:** `poc/off_by_one.c` → ASan `heap-buffer-overflow` of size 1.
@@ -61,7 +61,7 @@ real-world impact of the class.
   and `size = 16` the true product (≈ 8.6 GB) wraps to **16**. A 16-byte buffer is
   allocated, then the code writes the intended huge length into it.
 - **Impact:** a massive heap overflow from a size that *looks* validated.
-- **Fix:** a checked multiply — `if (size != 0 && count > MAX / size) reject;` —
+- **Fix:** a checked multiply, `if (size != 0 && count > MAX / size) reject;`,
   or `size_t` arithmetic with an explicit overflow guard, before allocating.
 - **PoC:** `poc/integer_overflow.c` → ASan `heap-buffer-overflow`.
 
@@ -71,7 +71,7 @@ real-world impact of the class.
 - **Bug:** untrusted input is passed as the *format* argument: `printf(input)`.
   Specifiers in the input (`%x`, `%n`) are interpreted, reading stack words and,
   with `%n`, writing to an address taken from the stack.
-- **Impact:** memory disclosure and an arbitrary write — often full compromise.
+- **Impact:** memory disclosure and an arbitrary write, often full compromise.
 - **Fix:** never let data become the format. Use a constant format and pass the
   input as an argument: `printf("%s", input)`.
 - **Note:** the lab detects and reports the specifiers without executing them.
@@ -82,7 +82,7 @@ real-world impact of the class.
 - **Bug:** a 32-byte overflow runs past the buffer, past `auth_flag` and the
   canary, and overwrites the 8-byte saved return address with
   `0x4141414141414141`. On `RET` the CPU jumps to attacker-chosen bytes.
-- **Impact:** control-flow hijack — the strongest outcome of a stack overflow.
+- **Impact:** control-flow hijack, the strongest outcome of a stack overflow.
 - **Fix:** a **stack canary** placed between the buffer and the saved return
   address is checked before the function returns; a mismatch triggers
   `__stack_chk_fail` and aborts before the hijacked `RET`. **NX** makes injected

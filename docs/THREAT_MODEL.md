@@ -4,10 +4,10 @@ A compact threat model for the lab, framed the way a security review would.
 
 ## Assets
 
-- **Control flow** — the saved return address / instruction pointer.
-- **Program state** — an authentication flag, session records, length fields.
-- **Heap integrity** — allocator metadata (free lists).
-- **Confidentiality** — stack and heap contents that should not leak.
+- **Control flow**: the saved return address / instruction pointer.
+- **Program state**: an authentication flag, session records, length fields.
+- **Heap integrity**: allocator metadata (free lists).
+- **Confidentiality**: stack and heap contents that should not leak.
 
 ## Attacker model
 
@@ -38,9 +38,9 @@ This is exactly the `AttackTree` data structure the lab builds and prints
 
 Untrusted data crosses into the program at three points:
 
-1. **Copy into a fixed buffer** — guarded by `FixedArray::write_checked`.
-2. **Size used for allocation** — guarded by a checked multiply.
-3. **Text used for formatting/logging** — guarded by a constant format string.
+1. **Copy into a fixed buffer**: guarded by `FixedArray::write_checked`.
+2. **Size used for allocation**: guarded by a checked multiply.
+3. **Text used for formatting/logging**: guarded by a constant format string.
 
 Every scenario is an instance of data crossing one of these boundaries without a
 check (vulnerable) versus with it (hardened).
